@@ -1,0 +1,10 @@
+# Keep Vercel deployment focused on Next.js app only.
+# Python backend is run separately and should not be bundled.
+api/
+
+# Local / generated artifacts
+.git/
+.next/
+node_modules/
+*.log
+coverage/
