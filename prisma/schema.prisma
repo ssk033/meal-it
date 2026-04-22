@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model SavedMealPlan {
+  id        Int      @id @default(autoincrement())
+  userId    String   @map("user_id")
+  mpName    String   @map("mp_name")
+  mp        String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([userId, mpName])
+  @@index([userId])
+  @@map("saved_mps")
+}
+
+model SavedMacro {
+  id        Int      @id @default(autoincrement())
+  username  String   @map("username")
+  mealName  String   @map("meal_name")
+  foodName  String   @map("food_name")
+  calories  Int
+  proteins  Int
+  fats      Int
+  carbs     Int
+  dateAdded DateTime @map("date_added") @db.Date
+
+  @@index([username, dateAdded])
+  @@map("saved_macros")
+}
+
+model ChefUser {
+  id           Int               @id @default(autoincrement())
+  anonymousKey String            @unique @map("anonymous_key")
+  displayName  String            @default("Guest") @map("display_name")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  sessions     ChefChatSession[]
+
+  @@map("chef_users")
+}
+
+model ChefChatSession {
+  id        Int               @id @default(autoincrement())
+  userId    Int               @map("user_id")
+  title     String            @default("New chat")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+  user      ChefUser          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  ChefChatMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("chef_chat_sessions")
+}
+
+model ChefChatMessage {
+  id        Int             @id @default(autoincrement())
+  sessionId Int             @map("session_id")
+  role      String
+  content   String          @db.Text
+  createdAt DateTime        @default(now()) @map("created_at")
+  session   ChefChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+  @@map("chef_chat_messages")
+}
